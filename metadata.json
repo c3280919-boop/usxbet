@@ -1,0 +1,6 @@
+{
+  "name": "USX BET - Red vs Black Bull Betting",
+  "description": "USX BET: Official Red vs Black Bull betting arena. 100% deposit bonus on USDT TRC20, BTC, ETH, and LTC with instant withdrawals and live bull duel betting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
