@@ -50,17 +50,17 @@ export const InsufficientBalanceModal: React.FC<InsufficientBalanceModalProps> =
         </h3>
 
         <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-          Your current balance is <strong className="text-red-400 font-mono">${currentBalance.toFixed(2)}</strong>. You need at least <strong className="text-white font-mono">${requiredAmount.toFixed(2)}</strong> to place this bet on the Bull Arena.
+          Your current Live Account balance is <strong className="text-red-400 font-mono">${currentBalance.toFixed(2)}</strong>. You need at least <strong className="text-white font-mono">${requiredAmount.toFixed(2)}</strong> to place this bet in <strong className="text-amber-400">Monkey Road Cross</strong>.
         </p>
 
-        {/* 100% Promo Reminder Box */}
-        <div className="my-5 p-4 rounded-2xl bg-gradient-to-r from-red-950/80 via-amber-950/70 to-red-950/80 border border-amber-500/60 text-left">
+        {/* Minimum Deposit Box */}
+        <div className="my-5 p-4 rounded-2xl bg-[#161925] border border-[#2f364d] text-left">
           <div className="flex items-center gap-2 text-xs font-black text-amber-400 uppercase tracking-wider mb-1">
             <Gift className="w-4 h-4 text-amber-400" />
-            <span>Deposit $10 = 100% Bonus!</span>
+            <span>Instant Crypto Deposit (Min $10)</span>
           </div>
           <p className="text-xs text-slate-300 leading-snug">
-            Deposit now using <strong className="text-white">USDT TRC20</strong> or crypto to instantly receive double funds: deposit $10, play with <strong className="text-amber-300">$20</strong>!
+            Top up your Live Account using <strong className="text-white">USDT (TRC-20)</strong>, <strong className="text-white">BTC</strong>, <strong className="text-white">BNB</strong>, or <strong className="text-white">LTC</strong> to start playing for real payouts!
           </p>
         </div>
 
@@ -73,10 +73,10 @@ export const InsufficientBalanceModal: React.FC<InsufficientBalanceModalProps> =
               onClose();
               onOpenDeposit();
             }}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-black text-sm tracking-wide shadow-xl shadow-amber-500/30 transition-transform active:scale-98 flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-xl bg-[#00b853] hover:bg-[#00c95a] text-white font-black text-sm tracking-wide shadow-xl shadow-[#00b853]/25 transition-transform active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
           >
             <Zap className="w-4 h-4" />
-            <span>Deposit Now & Claim 100% Bonus</span>
+            <span>Deposit Funds Now</span>
             <ArrowRight className="w-4 h-4" />
           </button>
 

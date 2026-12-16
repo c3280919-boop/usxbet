@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import {
   Flame,
   ArrowRight,
@@ -6,84 +6,43 @@ import {
   Zap,
   TrendingUp,
   Headphones,
-  CheckCircle2,
   DollarSign,
   Gift,
   Coins,
   Lock,
-  Mail,
-  ChevronRight,
+  UserCheck,
   Sparkles,
+  Volume2,
 } from 'lucide-react';
-import { BullGraphic, BullDuelBackdrop } from './BullArtwork';
+import { BullDuelBackdrop } from './BullArtwork';
+import { GameRound, BullSide } from '../types';
 import { sounds } from '../utils/audio';
+import { voiceGreeting } from '../utils/speech';
 
 interface HeroLandingProps {
-  onAuthSuccess: (email: string) => void;
+  onNavigateToAuth: (mode: 'signup' | 'login') => void;
   onOpenSupport: () => void;
-  activeAuthMode?: 'signup' | 'login' | null;
+  currentRound?: GameRound;
+  onBetSide?: (side: BullSide) => void;
 }
 
 export const HeroLanding: React.FC<HeroLandingProps> = ({
-  onAuthSuccess,
+  onNavigateToAuth,
   onOpenSupport,
-  activeAuthMode,
+  currentRound,
+  onBetSide,
 }) => {
-  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [agreeTerms, setAgreeTerms] = useState(true);
-  const [authError, setAuthError] = useState('');
-  const [authNotice, setAuthNotice] = useState('');
-
-  const formCardRef = useRef<HTMLDivElement | null>(null);
-  const emailInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    if (activeAuthMode) {
-      setAuthMode(activeAuthMode);
-      setAuthError('');
-      if (formCardRef.current) {
-        formCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      if (emailInputRef.current) {
-        emailInputRef.current.focus();
-      }
-    }
-  }, [activeAuthMode]);
-
   const handleClaimBonusClick = () => {
     sounds.playChip();
-    setAuthMode('signup');
-    setAuthError('');
-    setAuthNotice('Create your account below to activate the $10 deposit 100% bonus!');
-    if (formCardRef.current) {
-      formCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    setTimeout(() => {
-      if (emailInputRef.current) {
-        emailInputRef.current.focus();
-      }
-    }, 400);
+    onNavigateToAuth('signup');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthNotice('');
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      setAuthError('Please enter a valid email address.');
-      return;
+  const handleLandingBetClick = (side: BullSide) => {
+    sounds.playChip();
+    if (onBetSide) {
+      onBetSide(side);
     }
-    if (!password || password.length < 4) {
-      setAuthError('Password must be at least 4 characters.');
-      return;
-    }
-    if (authMode === 'signup' && !agreeTerms) {
-      setAuthError('Please accept the terms to create your account.');
-      return;
-    }
-    sounds.playDepositBonus();
-    onAuthSuccess(email.trim().toLowerCase());
+    onNavigateToAuth('signup');
   };
 
   return (
@@ -92,8 +51,8 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
       <BullDuelBackdrop />
 
       {/* ========================================================================= */}
-      {/* 1. TOP HIGHLIGHTED PROMO BANNER (Above Sign Up / Log In as required)       */}
-      {/* "$10 DEPOSIT = 100% BONUS (INSTANT WITHDRAWAL)"                            */}
+      {/* 1. TOP HIGHLIGHTED PROMO BANNER                                            */}
+      {/* "70% DEPOSIT BONUS"                                                        */}
       {/* ========================================================================= */}
       <section className="relative z-10 w-full pt-4 sm:pt-6 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
@@ -113,15 +72,14 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                     </span>
                     <span className="text-xs font-bold text-amber-300 flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      Double Your Money Instantly
+                      70% Deposit Bonus
                     </span>
                   </div>
                   <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-white font-['Outfit'] tracking-tight mt-1">
-                    $10 DEPOSIT = <span className="text-amber-400 underline decoration-amber-500 decoration-wavy">100% BONUS</span> (INSTANT WITHDRAWAL)
+                    GET <span className="text-amber-400 underline decoration-amber-500 decoration-wavy">70% BONUS</span> ON YOUR DEPOSIT
                   </h1>
                   <p className="text-xs sm:text-sm text-slate-300 font-medium mt-1 leading-snug">
-                    Deposit $10, receive 100% bonus ($10 bonus = <strong className="text-amber-300 font-extrabold">$20 Total Balance</strong>).
-                    Instant withdrawal supported whether you place bets or not!
+                    Boost your starting balance with an exclusive 70% deposit match bonus credited instantly to your account.
                   </p>
                 </div>
               </div>
@@ -130,9 +88,9 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                 <button
                   type="button"
                   onClick={handleClaimBonusClick}
-                  className="w-full md:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-500/30 transition-transform active:scale-95 flex items-center justify-center gap-1.5"
+                  className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-500/30 transition-transform active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Claim $10 Bonus</span>
+                  <span>Claim 70% Bonus</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -142,7 +100,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* 2. HERO DISPLAY & SIGN UP / LOGIN FORM                                     */}
+      {/* 2. HERO DISPLAY & NEXT-PAGE AUTH PORTAL                                    */}
       {/* ========================================================================= */}
       <section className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 flex flex-col justify-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -169,44 +127,126 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               </p>
             </div>
 
-            {/* Bull Duel Showcase Preview */}
-            <div className="w-full max-w-lg p-4 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-400 pb-2 border-b border-slate-800">
-                <span className="flex items-center gap-1 text-red-400">
-                  <span className="w-2 h-2 rounded-full bg-red-500" /> RED BULL (2.0x)
-                </span>
-                <span className="text-amber-400 font-mono tracking-wider">VS</span>
-                <span className="flex items-center gap-1 text-purple-300">
-                  BLACK BULL (2.0x) <span className="w-2 h-2 rounded-full bg-purple-500" />
+            {/* Official Bull Duel Logo & Teaser Banner */}
+            <div className="w-full max-w-xl p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border-2 border-amber-900/50 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-red-600/10 to-transparent pointer-events-none rounded-full blur-2xl" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-purple-600/10 to-transparent pointer-events-none rounded-full blur-2xl" />
+
+              {/* Header Status */}
+              <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+                  <span className="text-xs font-black tracking-widest uppercase text-amber-400 font-mono">
+                    OFFICIAL ARENA DUEL LOGO
+                  </span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 border border-amber-500/40 text-amber-300">
+                  2.0x MULTIPLIER
                 </span>
               </div>
 
-              <div className="flex items-center justify-around py-3">
-                <div className="flex flex-col items-center">
-                  <BullGraphic side="red" size="sm" state="charging" />
-                  <span className="text-xs font-extrabold text-red-400 mt-1">RED FORCE</span>
-                  <span className="text-[10px] text-amber-400 font-mono">Embossed $$$</span>
-                </div>
-
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-black text-sm animate-pulse">
-                    ⚡
+              {/* Duel Logo Graphic */}
+              <div className="relative py-4 flex items-center justify-between gap-4">
+                {/* Red Bull Emblem */}
+                <button
+                  type="button"
+                  onClick={() => handleLandingBetClick('red')}
+                  className="flex-1 flex flex-col items-center text-center p-3 rounded-2xl bg-gradient-to-br from-red-950/60 to-slate-950 border border-red-500/50 shadow-lg group hover:border-red-400 hover:scale-105 transition-all cursor-pointer"
+                >
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 border border-red-400/60 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(239,68,68,0.5)] transform -rotate-3 group-hover:rotate-0 transition-transform">
+                    🐂
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-widest">
-                    Clash Round
+                  <span className="mt-2 text-sm sm:text-base font-black text-red-400 font-['Outfit'] tracking-wide">
+                    RED SINDHI BULL
+                  </span>
+                  <span className="text-[11px] text-red-200/70 font-mono">
+                    سرخ سندھی بیل • 2.0x
+                  </span>
+                </button>
+
+                {/* Center Clash VS Crest */}
+                <div className="flex flex-col items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 via-red-500 to-purple-600 p-0.5 shadow-[0_0_20px_rgba(245,158,11,0.6)]">
+                    <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-base text-amber-300 font-mono">
+                      VS
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1 font-mono">
+                    CLASH
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center">
-                  <BullGraphic side="black" size="sm" state="charging" />
-                  <span className="text-xs font-extrabold text-purple-300 mt-1">BLACK SHADOW</span>
-                  <span className="text-[10px] text-amber-400 font-mono">Embossed $$$</span>
-                </div>
+                {/* Black Buffalo Emblem */}
+                <button
+                  type="button"
+                  onClick={() => handleLandingBetClick('black')}
+                  className="flex-1 flex flex-col items-center text-center p-3 rounded-2xl bg-gradient-to-br from-purple-950/60 to-slate-950 border border-purple-500/50 shadow-lg group hover:border-purple-400 hover:scale-105 transition-all cursor-pointer"
+                >
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-slate-800 to-purple-950 border border-purple-400/60 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(168,85,247,0.5)] transform rotate-3 group-hover:rotate-0 transition-transform">
+                    🐃
+                  </div>
+                  <span className="mt-2 text-sm sm:text-base font-black text-purple-300 font-['Outfit'] tracking-wide">
+                    BLACK NILI BUFFALO
+                  </span>
+                  <span className="text-[11px] text-purple-200/70 font-mono">
+                    کالا نیلی بھینسا • 2.0x
+                  </span>
+                </button>
               </div>
 
-              <div className="bg-slate-900/90 rounded-xl p-2.5 flex items-center justify-between text-xs">
-                <span className="text-slate-400 font-medium">Ready to clash?</span>
-                <span className="text-amber-400 font-bold">100% Bonus on every $10+ deposit</span>
+              {/* Call to Action Bar */}
+              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+                <div className="text-xs text-slate-300">
+                  <span className="text-amber-400 font-bold">Live 60FPS Battle Arena:</span> Open next dashboard to unlock live combat, crowd cheering, and 2.0x payouts.
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClaimBonusClick}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-red-600 hover:from-red-500 hover:to-amber-400 text-black font-black text-xs uppercase tracking-wider transition-all transform hover:scale-105 active:scale-95 shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Open Next Page & Play</span>
+                  <ArrowRight className="w-4 h-4 text-black" />
+                </button>
+              </div>
+            </div>
+
+            {/* Game 2 Teaser Card: Chicken Run Multiplier Arena */}
+            <div className="w-full max-w-xl p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-950/60 via-slate-900 to-slate-950 border-2 border-amber-500/50 shadow-xl backdrop-blur-md relative overflow-hidden">
+              <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+                  <span className="text-xs font-black tracking-widest uppercase text-amber-300 font-mono">
+                    GAME 2: CHICKEN RUN MULTIPLIER (NEW)
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+                  2X • 3X • 5X • 10X
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1 flex items-center justify-center shadow-lg shadow-amber-500/30 text-3xl">
+                    🐔
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-white font-['Outfit']">
+                      CHICKEN RUN CRASH & MULTIPLIER
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      Triple-jump obstacles, watch multiplier climb past 2X & 3X, and cash out!
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigateToAuth('signup')}
+                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs uppercase tracking-wide shrink-0 transition-transform active:scale-95 shadow-md flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Play</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
@@ -218,149 +258,96 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               </div>
               <div className="flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-400" />
-                <span>Instant 24/7 Automated Payouts</span>
+                <span>Instant Automated Payouts</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Coins className="w-4 h-4 text-cyan-400" />
-                <span>USDT TRC20 Recommended</span>
+                <span>USDT TRC20 Ready</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Prominent Sign Up & Login Box */}
+          {/* Right Column: Next-Page Member Gateway Dashboard Card */}
           <div className="lg:col-span-5 w-full">
-            <div
-              ref={formCardRef}
-              className="relative rounded-3xl bg-slate-900/95 border-2 border-slate-700/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl"
-            >
-              {/* Highlight Badge */}
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/30 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Double Balance Ready</span>
-              </div>
+            <div className="relative rounded-3xl bg-slate-900/95 border-2 border-slate-700/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+              {/* Top Badge */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-xs font-bold uppercase font-mono">
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  <span>Member Access</span>
+                </div>
 
-              {/* Mode Tabs */}
-              <div className="grid grid-cols-2 p-1 bg-slate-950/90 rounded-xl border border-slate-800 mb-6 mt-1">
+                {/* Voice Greeting Audio Button */}
                 <button
                   type="button"
                   onClick={() => {
-                    setAuthMode('signup');
-                    setAuthError('');
-                    setAuthNotice('');
+                    voiceGreeting.speakWelcome('Welcome to USX BET, the best betting site', true);
                   }}
-                  className={`py-2 text-xs sm:text-sm font-bold rounded-lg transition-all ${
-                    authMode === 'signup'
-                      ? 'bg-red-600 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 text-xs font-bold transition-all cursor-pointer"
+                  title="Click to hear female voice greeting"
                 >
-                  Create Account
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('login');
-                    setAuthError('');
-                    setAuthNotice('');
-                  }}
-                  className={`py-2 text-xs sm:text-sm font-bold rounded-lg transition-all ${
-                    authMode === 'login'
-                      ? 'bg-slate-800 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Log In
+                  <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Voice Greeting</span>
                 </button>
               </div>
 
-              <div className="mb-4">
-                <h3 className="text-xl font-bold text-white font-['Outfit']">
-                  {authMode === 'signup' ? 'Sign Up on USX BET' : 'Welcome Back to USX BET'}
+              {/* Title & Description */}
+              <div className="mb-6">
+                <h3 className="text-2xl sm:text-3xl font-black text-white font-['Outfit']">
+                  ENTER USX BET ARENA
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  {authMode === 'signup'
-                    ? 'Enter your email and password to create your account and unlock the 100% deposit bonus.'
-                    : 'Access your wallet, active bets and instant withdrawal arena.'}
+                <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+                  Click below to open the dedicated account dashboard page. Create an account for a 70% deposit bonus or log in directly to play live rounds.
                 </p>
               </div>
 
-              {authNotice && (
-                <div className="mb-4 p-3 rounded-xl bg-amber-950/80 border border-amber-500/80 text-amber-200 text-xs font-semibold flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>{authNotice}</span>
-                </div>
-              )}
-
-              {authError && (
-                <div className="mb-4 p-3 rounded-xl bg-red-950/80 border border-red-800 text-red-300 text-xs font-semibold flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
-                  {authError}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      ref={emailInputRef}
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="player@example.com"
-                      required
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all font-medium"
-                    />
+              {/* Two Prominent Action Buttons leading to Next Page */}
+              <div className="space-y-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playChip();
+                    onNavigateToAuth('signup');
+                  }}
+                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-base tracking-wide shadow-xl shadow-red-900/50 hover:shadow-red-800/70 transition-all transform hover:scale-[1.02] active:scale-98 flex items-center justify-between cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center">
+                      <UserCheck className="w-5 h-5 text-amber-300" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-sm font-extrabold uppercase tracking-wider">Create Account (Sign Up)</div>
+                      <div className="text-[11px] text-amber-200 font-normal">Opens Next Sign Up Dashboard Page</div>
+                    </div>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all font-medium"
-                    />
-                  </div>
-                </div>
-
-                {authMode === 'signup' && (
-                  <label className="flex items-start gap-2.5 text-xs text-slate-400 cursor-pointer select-none pt-1">
-                    <input
-                      type="checkbox"
-                      checked={agreeTerms}
-                      onChange={(e) => setAgreeTerms(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-700 text-amber-500 focus:ring-0 bg-slate-950 w-4 h-4"
-                    />
-                    <span>
-                      I am 18+ and accept the USX BET Terms & 100% Instant Bonus promotion.
-                    </span>
-                  </label>
-                )}
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </button>
 
                 <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-sm tracking-wide shadow-xl shadow-red-900/40 hover:shadow-red-800/60 transition-all transform active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    sounds.playChip();
+                    onNavigateToAuth('login');
+                  }}
+                  className="w-full py-3.5 px-6 rounded-2xl bg-slate-950 border-2 border-slate-700/80 hover:border-amber-500/60 hover:bg-slate-900 text-white font-bold text-sm tracking-wide transition-all transform hover:scale-[1.01] active:scale-98 flex items-center justify-between cursor-pointer group"
                 >
-                  <span>{authMode === 'signup' ? 'Create Account & Open Dashboard' : 'Log In & Open Dashboard'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
+                      <Lock className="w-4 h-4 text-slate-300" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-xs sm:text-sm font-bold text-slate-200">Log In to Account</div>
+                      <div className="text-[11px] text-slate-400">Access existing wallet & active bets</div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-400 group-hover:translate-x-1 transition-transform" />
                 </button>
-              </form>
+              </div>
 
               {/* Security and Email Registration Requirement Note */}
-              <div className="mt-4 pt-3 border-t border-slate-800/80 text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+              <div className="mt-6 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                 <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Valid email registration required to access the Bull Arena & 100% Bonus.</span>
+                <span>Next page opens in a dedicated screen with SSL 256-bit encryption.</span>
               </div>
             </div>
           </div>
@@ -370,8 +357,6 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
       {/* ========================================================================= */}
       {/* 3. SCROLL DOWN SECTION: FIRST DEPOSIT & FIRST WITHDRAWAL HIGHLIGHT         */}
-      {/* As requested: "نیچے فرسٹ وڈرا فرسٹ ڈپازٹ والا بھی اپ نے سیکشن ایڈ کرنا     */}
-      {/* ہے، اس کا ساتھ لوگو اٹیچ کرنا ہے فرسٹ ڈپازٹ 10 ڈالر وڈرا بھی 10 ڈالر"    */}
       {/* ========================================================================= */}
       <section className="relative z-10 w-full py-12 sm:py-16 bg-[#070a12]/95 border-y border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -383,7 +368,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
               FIRST DEPOSIT & FIRST WITHDRAWAL
             </h2>
             <p className="text-sm text-slate-400 mt-2">
-              Get started with as little as $10. Low minimums, 100% instant matching bonus, and instant withdrawal turnaround.
+              Get started with as little as $10. Low minimums, 70% welcome bonus, and instant withdrawal turnaround.
             </p>
           </div>
 
@@ -403,12 +388,8 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                 First Deposit: Minimum $10
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Deposit as low as $10 using USDT TRC20, Bitcoin, Binance BEP20, or Litecoin. Every single deposit qualifies for a guaranteed <strong className="text-amber-400 font-bold">100% bonus</strong>.
+                Deposit as low as $10 using USDT TRC20, Bitcoin, Binance BEP20, or Litecoin. Automated on-chain crediting directly into your gaming balance.
               </p>
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                <span>Bonus rate</span>
-                <span className="text-amber-400 font-extrabold">+100% Match</span>
-              </div>
             </div>
 
             {/* Card 2: First Withdrawal */}
@@ -425,11 +406,11 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                 First Withdrawal: Minimum $10
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Withdraw your winnings and your bonus immediately. Minimum payout is just $10. Automated processing within 1 to 3 minutes directly to your TRC20 or crypto wallet.
+                Withdraw your funds easily and securely. Minimum payout is just $10, processed instantly and sent directly to your TRC20 or crypto wallet address.
               </p>
               <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                 <span>Withdrawal Speed</span>
-                <span className="text-emerald-400 font-extrabold">Instant 24/7</span>
+                <span className="text-emerald-400 font-extrabold">Instant</span>
               </div>
             </div>
 
@@ -460,9 +441,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* 4. 24/7 LIVE SUPPORT SECTION (With Logos & Instant Support Chat)           */}
-      {/* As requested: "اس کے نیچے سپورٹ کا اپشن ایڈ کرنا ہے جو بھی سرور باہر ساتھ   */}
-      {/* یعنی سپورٹ ویلیبل ہے بات چیت کر سکتے ہیں یہ بھی سیکشن سارے لوگو اٹیچ کرنا"  */}
+      {/* 4. 24/7 LIVE SUPPORT SECTION                                               */}
       {/* ========================================================================= */}
       <section className="relative z-10 w-full py-12 sm:py-16 bg-[#090d16]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -478,7 +457,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                   DEDICATED 24/7 LIVE SUPPORT
                 </h2>
                 <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
-                  Need assistance with your $10 deposit, 100% bonus activation, or USDT TRC20 address? Our professional support specialists are online around the clock.
+                  Need assistance with your $10 deposit, 70% bonus activation, or USDT TRC20 address? Our professional support specialists are online around the clock.
                 </p>
 
                 {/* Support channels with logos */}
@@ -518,7 +497,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
                   <button
                     type="button"
                     onClick={onOpenSupport}
-                    className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs tracking-wider uppercase transition-transform active:scale-95 shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs tracking-wider uppercase transition-transform active:scale-95 shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Headphones className="w-4 h-4" />
                     <span>Open Live Support</span>

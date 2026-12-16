@@ -1,17 +1,21 @@
 /**
- * USX BET - Red vs Black Bull Betting Arena
- * Main Application Entry Component
+ * CHICKEN ROAD — Official Chicken Road 2.0 Multiplier Betting Platform
+ * Complete Quotex-style Architecture with Demo ($10,000) & Live Crypto Accounts
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
+import React, { useState, useEffect } from 'react';
 import { MarketTickerTape } from './components/MarketTickerTape';
 import { RealisticBullVideoBackground } from './components/RealisticBullVideoBackground';
-import { Navbar } from './components/Navbar';
-import { HeroLanding } from './components/HeroLanding';
-import { GameArena } from './components/GameArena';
-import { DepositModal } from './components/DepositModal';
-import { WithdrawModal } from './components/WithdrawModal';
+import { Navbar, PublicPage } from './components/Navbar';
+import { AuthDashboard } from './components/AuthDashboard';
+import { ChickenRoadGamePage } from './components/ChickenRoadGamePage';
+import {
+  ChickenRoadLandingSections,
+  ChickenRoadAboutPage,
+  ChickenRoadFaqPage,
+  ChickenRoadContactsPage,
+} from './components/ChickenRoadPublicPages';
+import { DepositPage, AccountCenterTab } from './components/DepositPage';
 import { InsufficientBalanceModal } from './components/InsufficientBalanceModal';
 import { SupportModal } from './components/SupportModal';
 import { HistoryModal } from './components/HistoryModal';
@@ -20,88 +24,76 @@ import { BalanceModal } from './components/BalanceModal';
 import { Footer } from './components/Footer';
 import {
   UserProfile,
-  GameRound,
-  BullSide,
   UserBet,
   TransactionRecord,
+  AccountMode,
 } from './types';
-import { sounds } from './utils/audio';
-import {
-  calculateBonus,
-  calculatePayout,
-  determineBullWinner,
-} from './game/bettingRules';
 
 const INITIAL_USER: UserProfile = {
-  email: 'player@usxbet.com',
+  email: 'player@monkeyroadcross.io',
   isLoggedIn: false,
   balance: 0,
   bonusBalance: 0,
+  demoBalance: 10000, // $10,000 Demo Balance
+  accountMode: 'demo',
   totalDeposited: 0,
   totalWithdrawn: 0,
   totalBetsCount: 0,
   totalBetsWon: 0,
+  nickname: '#Player786',
+  firstName: '',
+  lastName: '',
+  dob: '',
+  country: 'Pakistan',
+  avatarUrl: '',
+  liveRoundCount: 0,
 };
 
-const INITIAL_HISTORY: Array<{ id: string; winner: BullSide; roundNumber: number }> = [
-  { id: '94811', winner: 'red', roundNumber: 94811 },
-  { id: '94812', winner: 'black', roundNumber: 94812 },
-  { id: '94813', winner: 'black', roundNumber: 94813 },
-  { id: '94814', winner: 'red', roundNumber: 94814 },
-  { id: '94815', winner: 'red', roundNumber: 94815 },
-  { id: '94816', winner: 'black', roundNumber: 94816 },
-  { id: '94817', winner: 'red', roundNumber: 94817 },
-  { id: '94818', winner: 'black', roundNumber: 94818 },
-  { id: '94819', winner: 'red', roundNumber: 94819 },
-  { id: '94820', winner: 'black', roundNumber: 94820 },
-];
-
 export default function App() {
-  // Check if ?autostart=1 or saved user session
   const [user, setUser] = useState<UserProfile>(() => {
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('autostart') === '1') {
-        return {
-          ...INITIAL_USER,
-          isLoggedIn: true,
-          balance: 20,
-          bonusBalance: 20,
-        };
-      }
-      const saved = localStorage.getItem('usx_user_profile');
+      const saved = localStorage.getItem('chicken_road_user_v2');
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          return {
+            ...INITIAL_USER,
+            ...parsed,
+            demoBalance: parsed.demoBalance !== undefined ? parsed.demoBalance : 10000,
+            accountMode: parsed.accountMode || 'demo',
+          };
         } catch {
-          // ignore corrupted JSON
+          // ignore corrupted storage
         }
       }
     }
     return INITIAL_USER;
   });
 
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  // If user is already logged in, keep them inside the Chicken Road game page (never public dashboard)
+  const [activePage, setActivePage] = useState<PublicPage>(() =>
+    user.isLoggedIn ? 'chicken-road' : 'dashboard'
+  );
+  const [accountCenterTab, setAccountCenterTab] = useState<AccountCenterTab>('deposit');
+  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
+  const [showDemoWelcomeModal, setShowDemoWelcomeModal] = useState<boolean>(false);
 
-  // Round State
-  const [currentRound, setCurrentRound] = useState<GameRound>({
-    id: '94821',
-    roundNumber: 94821,
-    status: 'BETTING',
-    timeRemaining: 12,
-    redMultiplier: 2.0,
-    blackMultiplier: 2.0,
-    redTotalBets: 1240,
-    blackTotalBets: 1180,
+  const [userBets, setUserBets] = useState<UserBet[]>([]);
+  const [transactions, setTransactions] = useState<TransactionRecord[]>(() => {
+    if (typeof window !== 'undefined') {
+      const savedTx = localStorage.getItem('chicken_road_tx_v2');
+      if (savedTx) {
+        try {
+          return JSON.parse(savedTx);
+        } catch {
+          // ignore
+        }
+      }
+    }
+    return [];
   });
 
-  const [roundHistory, setRoundHistory] = useState(INITIAL_HISTORY);
-  const [userBets, setUserBets] = useState<UserBet[]>([]);
-  const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
-
   // Modals
-  const [isDepositOpen, setIsDepositOpen] = useState(false);
-  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [isBalanceOpen, setIsBalanceOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -112,200 +104,188 @@ export default function App() {
   // Sync user state to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('usx_user_profile', JSON.stringify(user));
+      localStorage.setItem('chicken_road_user_v2', JSON.stringify(user));
     }
   }, [user]);
 
-  // Round Game Loop Timer
+  // Sync transactions to localStorage
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentRound((prev) => {
-        if (prev.timeRemaining > 1) {
-          return { ...prev, timeRemaining: prev.timeRemaining - 1 };
-        }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('chicken_road_tx_v2', JSON.stringify(transactions));
+    }
+  }, [transactions]);
 
-        // Transition between phases
-        if (prev.status === 'BETTING') {
-          // Betting phase ended -> Clashing phase starts (6 seconds)
-          sounds.playCharge();
-          setTimeout(() => sounds.playClash(), 2500);
-
-          const winner = determineBullWinner(Math.random());
-          return {
-            ...prev,
-            status: 'CLASHING',
-            timeRemaining: 6,
-            winner,
-          };
-        }
-
-        if (prev.status === 'CLASHING') {
-          // Clash ended -> Payout celebration (4 seconds)
-          const winningBull = prev.winner || 'red';
-
-          // Resolve bets for this round
-          setUserBets((bets) => {
-            let totalWonAmount = 0;
-            const updated = bets.map((bet) => {
-              if (bet.roundId === prev.id && bet.status === 'PENDING') {
-                if (bet.side === winningBull) {
-                  const payout = calculatePayout(bet.amount, bet.side, winningBull, 2.0);
-                  totalWonAmount += payout;
-                  return {
-                    ...bet,
-                    status: 'WON' as const,
-                    payoutAmount: payout,
-                  };
-                } else {
-                  return {
-                    ...bet,
-                    status: 'LOST' as const,
-                    payoutAmount: 0,
-                  };
-                }
-              }
-              return bet;
-            });
-
-            if (totalWonAmount > 0) {
-              // User won! Trigger confetti and celebratory sound
-              confetti({
-                particleCount: 80,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: ['#ef4444', '#eab308', '#a855f7'],
-              });
-              sounds.playWin();
-
-              // Credit winnings to user balance
-              setUser((u) => ({
-                ...u,
-                balance: u.balance + totalWonAmount,
-                totalBetsWon: u.totalBetsWon + 1,
-              }));
-
-              // Log transaction
-              setTransactions((txs) => [
-                {
-                  id: Date.now().toString(),
-                  type: 'BET_PAYOUT',
-                  amount: totalWonAmount,
-                  currency: 'USD',
-                  status: 'COMPLETED',
-                  timestamp: Date.now(),
-                  txHash: `payout_tx_${Math.random().toString(36).substring(2, 10)}`,
-                },
-                ...txs,
-              ]);
-            }
-
-            return updated;
-          });
-
-          // Append to history
-          setRoundHistory((hist) => [
-            ...hist,
-            { id: prev.id, winner: winningBull, roundNumber: prev.roundNumber },
-          ]);
-
-          return {
-            ...prev,
-            status: 'PAYOUT',
-            timeRemaining: 4,
-          };
-        }
-
-        // Payout ended -> Start next betting round
-        const nextRoundNum = prev.roundNumber + 1;
-        return {
-          id: nextRoundNum.toString(),
-          roundNumber: nextRoundNum,
-          status: 'BETTING',
-          timeRemaining: 12,
-          winner: undefined,
-          redMultiplier: 2.0,
-          blackMultiplier: 2.0,
-          redTotalBets: Math.floor(Math.random() * 800) + 600,
-          blackTotalBets: Math.floor(Math.random() * 800) + 600,
-        };
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  // Handlers
-  const handleAuthSuccess = (email: string) => {
-    setUser((prev) => ({
-      ...prev,
-      email,
-      isLoggedIn: true,
-      // If newly registered, starts at 0 balance to encourage deposit with 100% bonus
-    }));
+  // Safe page navigation helper: if logged in, never allow returning to public 'dashboard'
+  const handleSafeNavigate = (targetPage: PublicPage) => {
+    if (user.isLoggedIn && targetPage === 'dashboard') {
+      setActivePage('chicken-road');
+    } else if (targetPage === 'withdraw') {
+      setAccountCenterTab('withdraw');
+      setActivePage('deposit');
+    } else {
+      setActivePage(targetPage);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLogout = () => {
-    sounds.playChip();
-    setUser((prev) => ({
-      ...prev,
-      isLoggedIn: false,
-    }));
+  const openAccountCenter = (tab: AccountCenterTab) => {
+    setAccountCenterTab(tab);
+    setActivePage('deposit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePlaceBet = (side: BullSide, amount: number) => {
-    const totalBalance = user.balance + user.bonusBalance;
-    if (amount > totalBalance) {
-      return { success: false, error: 'Insufficient balance to place bet.' };
+  const handleToggleAccountMode = (mode: AccountMode) => {
+    setUser((u) => ({ ...u, accountMode: mode }));
+  };
+
+  const handleResetDemoBalance = (customAmount?: number) => {
+    const nextAmount = customAmount !== undefined ? customAmount : 10000;
+    setUser((u) => ({ ...u, demoBalance: nextAmount }));
+  };
+
+  const handleUpdateProfile = (updates: Partial<UserProfile>) => {
+    setUser((u) => ({ ...u, ...updates }));
+  };
+
+  const handleOpenDemoAccount = () => {
+    handleToggleAccountMode('demo');
+    setShowDemoWelcomeModal(true);
+    setActivePage('chicken-road');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePlayRealGame = () => {
+    if (!user.isLoggedIn) {
+      setAuthMode('signup');
+      setActivePage('auth');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    handleToggleAccountMode('live');
+    setShowDemoWelcomeModal(false);
+    setActivePage('chicken-road');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // CHICKEN ROAD BET PLACED HANDLER
+  const handleChickenBetPlaced = (amount: number, targetMultiplier: number) => {
+    const isDemo = user.accountMode === 'demo';
+    const totalAvail = isDemo ? user.demoBalance : user.balance + user.bonusBalance;
+    if (totalAvail < amount) {
+      if (isDemo) {
+        setUser((u) => ({ ...u, demoBalance: 10000 }));
+      } else {
+        handleInsufficientBalanceTrigger(amount);
+      }
+      return { success: false, error: 'Insufficient balance' };
     }
 
-    // Deduct bet amount from user's balance
-    setUser((u) => {
-      let remainingToDeduct = amount;
-      let newBonus = u.bonusBalance;
-      let newReal = u.balance;
-
-      if (newBonus >= remainingToDeduct) {
-        newBonus -= remainingToDeduct;
-      } else {
-        remainingToDeduct -= newBonus;
-        newBonus = 0;
-        newReal = Math.max(0, newReal - remainingToDeduct);
-      }
-
-      return {
+    if (isDemo) {
+      setUser((u) => ({
         ...u,
-        balance: newReal,
-        bonusBalance: newBonus,
+        demoBalance: Math.max(0, u.demoBalance - amount),
         totalBetsCount: u.totalBetsCount + 1,
-      };
-    });
+      }));
+    } else {
+      setUser((u) => {
+        let rem = amount;
+        let newBonus = u.bonusBalance;
+        let newReal = u.balance;
+
+        if (newReal >= rem) {
+          newReal -= rem;
+        } else {
+          rem -= newReal;
+          newReal = 0;
+          newBonus = Math.max(0, newBonus - rem);
+        }
+
+        return {
+          ...u,
+          balance: newReal,
+          bonusBalance: newBonus,
+          totalBetsCount: u.totalBetsCount + 1,
+          liveRoundCount: (u.liveRoundCount || 0) + 1,
+        };
+      });
+    }
 
     const newBet: UserBet = {
-      id: Date.now().toString(),
-      roundId: currentRound.id,
-      side,
+      id: `chicken_${Date.now()}`,
+      roundId: `chicken_${Date.now()}`,
+      side: 'red',
       amount,
-      potentialPayout: amount * 2.0,
+      potentialPayout: amount * targetMultiplier,
       timestamp: Date.now(),
       status: 'PENDING',
+      isDemo,
     };
 
     setUserBets((prev) => [newBet, ...prev]);
-
     return { success: true };
   };
 
-  const [activeAuthMode, setActiveAuthMode] = useState<'signup' | 'login' | null>(null);
+  // CHICKEN ROAD CASH OUT HANDLER
+  const handleChickenCashOut = (winAmount: number, _multiplier: number) => {
+    const isDemo = user.accountMode === 'demo';
+    if (isDemo) {
+      setUser((u) => ({
+        ...u,
+        demoBalance: u.demoBalance + winAmount,
+        totalBetsWon: u.totalBetsWon + 1,
+      }));
+    } else {
+      setUser((u) => ({
+        ...u,
+        balance: u.balance + winAmount,
+        totalBetsWon: u.totalBetsWon + 1,
+      }));
+    }
 
+    setUserBets((currentBets) => {
+      if (currentBets.length === 0) return currentBets;
+      const [latest, ...rest] = currentBets;
+      return [
+        {
+          ...latest,
+          status: 'WON',
+          payoutAmount: winAmount,
+        },
+        ...rest,
+      ];
+    });
+  };
+
+  // AUTH SUCCESS HANDLER -> Opens logged-in Chicken Road game terminal directly
+  const handleAuthSuccess = (email: string) => {
+    setUser((u) => ({
+      ...u,
+      email,
+      isLoggedIn: true,
+      accountMode: 'live',
+    }));
+    setShowDemoWelcomeModal(false);
+    setActivePage('chicken-road');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // LOGOUT HANDLER -> Only way a logged-in user returns to the public dashboard
+  const handleLogout = () => {
+    setUser(INITIAL_USER);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('chicken_road_user_v2');
+    }
+    setActivePage('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // DEPOSIT SUBMITTED HANDLER
   const handleDepositSubmitted = (
     depositAmount: number,
     bonusAmount: number,
     cryptoName: string,
     txHash: string
   ) => {
-    // Crucial: DO NOT add balance to user profile yet!
-    // As explicitly requested: Balance is only added after Telegram admin verifies transfer screenshot.
-    // Status is recorded as NOT_APPROVED.
     const newTx: TransactionRecord = {
       id: Date.now().toString(),
       type: 'DEPOSIT',
@@ -316,10 +296,10 @@ export default function App() {
       timestamp: Date.now(),
       txHash: txHash || `tx_${Math.random().toString(36).substring(2, 12)}`,
     };
-
     setTransactions((prev) => [newTx, ...prev]);
   };
 
+  // WITHDRAW SUCCESS HANDLER
   const handleWithdrawSuccess = (
     amount: number,
     address: string,
@@ -356,7 +336,6 @@ export default function App() {
       timestamp: Date.now(),
       txHash: `withdraw_tx_${Math.random().toString(36).substring(2, 12)}`,
     };
-
     setTransactions((prev) => [newTx, ...prev]);
   };
 
@@ -365,105 +344,180 @@ export default function App() {
     setIsInsufficientOpen(true);
   };
 
+  // Full-Screen Chicken Road 2.0 Game Terminal
+  if (activePage === 'chicken-road') {
+    return (
+      <ChickenRoadGamePage
+        user={user}
+        showDemoWelcomeModal={showDemoWelcomeModal}
+        onCloseDemoWelcomeModal={() => setShowDemoWelcomeModal(false)}
+        onBackToDashboard={() => {
+          if (!user.isLoggedIn) {
+            setActivePage('dashboard');
+          }
+        }}
+        onBetPlaced={(amount, mult) => {
+          if (user.accountMode === 'live' && !user.isLoggedIn) {
+            setAuthMode('signup');
+            setActivePage('auth');
+            return { success: false, error: 'Please register an account to place live bets' };
+          }
+          return handleChickenBetPlaced(amount, mult);
+        }}
+        onCashOut={handleChickenCashOut}
+        onOpenDeposit={() => openAccountCenter('deposit')}
+        onOpenWithdraw={() => openAccountCenter('withdraw')}
+        onOpenTransactions={() => openAccountCenter('transactions')}
+        onOpenAccount={() => openAccountCenter('account')}
+        onOpenAuth={(mode) => {
+          setAuthMode(mode);
+          setActivePage('auth');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onLogout={handleLogout}
+        onInsufficientBalance={handleInsufficientBalanceTrigger}
+        onToggleAccountMode={handleToggleAccountMode}
+        onResetDemoBalance={handleResetDemoBalance}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#06080e] text-slate-100 font-sans selection:bg-amber-500 selection:text-black relative">
-      {/* 1. Realistic Video-like Motion Canvas Background with Gold-trunk Bulls & Dollars */}
+    <div className="min-h-screen flex flex-col bg-[#141722] text-slate-100 font-sans selection:bg-amber-500 selection:text-black relative">
+      {/* 1. Golden Chicken & Floating Coins Background */}
       <RealisticBullVideoBackground />
 
-      {/* 2. Top Live Market Ticker Tape */}
+      {/* 2. Top Live Wins & Online Players Ticker (150+ Pakistani, Indian, and US Winners) */}
       <MarketTickerTape />
 
-      {/* 3. Navigation Header */}
+      {/* 3. Quotex-Style Chicken Road Header */}
       <Navbar
         user={user}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled(sounds.toggle())}
-        onOpenDeposit={() => setIsDepositOpen(true)}
-        onOpenWithdraw={() => setIsWithdrawOpen(true)}
+        activePage={activePage}
+        onToggleAccountMode={handleToggleAccountMode}
+        onResetDemoBalance={handleResetDemoBalance}
+        onNavigatePage={handleSafeNavigate}
+        onOpenDemoAccount={handleOpenDemoAccount}
+        onOpenDeposit={() => openAccountCenter('deposit')}
+        onOpenWithdraw={() => openAccountCenter('withdraw')}
         onOpenSupport={() => setIsSupportOpen(true)}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-        onOpenProfile={() => setIsProfileOpen(true)}
-        onOpenBalance={() => setIsBalanceOpen(true)}
+        onOpenHistory={() => openAccountCenter('transactions')}
+        onOpenProfile={() => openAccountCenter('account')}
         onOpenAuth={(mode) => {
-          setActiveAuthMode(mode);
+          setAuthMode(mode);
+          setActivePage('auth');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onLogout={handleLogout}
       />
 
-      {/* 4. Main Body: Landing Dashboard vs Game Arena */}
+      {/* 4. Main Content Area */}
       <main className="flex-1 relative z-10 flex flex-col">
-        {!user.isLoggedIn ? (
-          <HeroLanding
-            onAuthSuccess={handleAuthSuccess}
-            onOpenSupport={() => setIsSupportOpen(true)}
-            activeAuthMode={activeAuthMode}
+        {(activePage === 'deposit' || activePage === 'withdraw') && (
+          <DepositPage
+            initialTab={activePage === 'withdraw' ? 'withdraw' : accountCenterTab}
+            user={user}
+            transactions={transactions}
+            onBackToGame={() =>
+              setActivePage(user.isLoggedIn ? 'chicken-road' : 'dashboard')
+            }
+            onDepositSubmitted={handleDepositSubmitted}
+            onWithdrawSuccess={handleWithdrawSuccess}
+            onUpdateProfile={handleUpdateProfile}
           />
-        ) : (
-          <div className="py-4 space-y-6">
-            <GameArena
-              user={user}
-              currentRound={currentRound}
-              roundHistory={roundHistory}
-              userBets={userBets}
-              onPlaceBet={handlePlaceBet}
-              onOpenDeposit={() => setIsDepositOpen(true)}
-              onInsufficientBalance={handleInsufficientBalanceTrigger}
-            />
-          </div>
+        )}
+
+        {activePage === 'auth' && (
+          <AuthDashboard
+            initialMode={authMode}
+            onModeChange={setAuthMode}
+            onAuthSuccess={handleAuthSuccess}
+            onBackToLanding={() =>
+              setActivePage(user.isLoggedIn ? 'chicken-road' : 'dashboard')
+            }
+          />
+        )}
+
+        {activePage === 'about' && (
+          <ChickenRoadAboutPage
+            user={user}
+            onOpenAuth={(mode) => {
+              setAuthMode(mode);
+              setActivePage('auth');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenDemoAccount={handleOpenDemoAccount}
+            onPlayRealGame={handlePlayRealGame}
+            onNavigatePage={handleSafeNavigate}
+            onOpenSupport={() => setIsSupportOpen(true)}
+          />
+        )}
+
+        {activePage === 'faq' && <ChickenRoadFaqPage />}
+
+        {activePage === 'contacts' && (
+          <ChickenRoadContactsPage onOpenSupport={() => setIsSupportOpen(true)} />
+        )}
+
+        {(activePage === 'dashboard' || activePage === 'reviews') && (
+          <ChickenRoadLandingSections
+            user={user}
+            onOpenAuth={(mode) => {
+              setAuthMode(mode);
+              setActivePage('auth');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenDemoAccount={handleOpenDemoAccount}
+            onPlayRealGame={handlePlayRealGame}
+            onNavigatePage={handleSafeNavigate}
+            onOpenSupport={() => setIsSupportOpen(true)}
+          />
         )}
       </main>
 
-      {/* 5. Footer */}
-      <Footer
-        onOpenSupport={() => setIsSupportOpen(true)}
-        onOpenDeposit={() => setIsDepositOpen(true)}
-      />
+      {/* 5. Quotex-Style Chicken Road Footer (Only shown when logged out) */}
+      {!user.isLoggedIn && (
+        <Footer
+          onNavigatePage={handleSafeNavigate}
+          onOpenDemoAccount={handleOpenDemoAccount}
+        />
+      )}
 
-      {/* ========================================================================= */}
-      {/* MODALS                                                                    */}
-      {/* ========================================================================= */}
-
-      {/* Deposit Modal (100% Bonus, USDT TRC20 Recommended, 24h Timer, Telegram Verification) */}
-      <DepositModal
-        isOpen={isDepositOpen}
-        onClose={() => setIsDepositOpen(false)}
-        onDepositSubmitted={handleDepositSubmitted}
-      />
-
-      {/* Withdraw Modal ($10 Minimum, Instant 24/7) */}
-      <WithdrawModal
-        isOpen={isWithdrawOpen}
-        onClose={() => setIsWithdrawOpen(false)}
-        currentBalance={user.balance + user.bonusBalance}
-        onWithdrawSuccess={handleWithdrawSuccess}
-      />
-
-      {/* Balance Details & Withdrawal Requirement Modal */}
+      {/* Modals */}
       <BalanceModal
         isOpen={isBalanceOpen}
         onClose={() => setIsBalanceOpen(false)}
         user={user}
-        onOpenDeposit={() => setIsDepositOpen(true)}
-        onOpenWithdraw={() => setIsWithdrawOpen(true)}
+        onOpenDeposit={() => {
+          setIsBalanceOpen(false);
+          openAccountCenter('deposit');
+        }}
+        onOpenWithdraw={() => {
+          setIsBalanceOpen(false);
+          openAccountCenter('withdraw');
+        }}
       />
 
-      {/* Insufficient Balance Prompt */}
       <InsufficientBalanceModal
         isOpen={isInsufficientOpen}
         onClose={() => setIsInsufficientOpen(false)}
-        onOpenDeposit={() => setIsDepositOpen(true)}
+        onOpenDeposit={() => {
+          setIsInsufficientOpen(false);
+          openAccountCenter('deposit');
+        }}
         requiredAmount={insufficientRequiredAmount}
-        currentBalance={user.balance + user.bonusBalance}
+        currentBalance={
+          user.accountMode === 'demo'
+            ? user.demoBalance
+            : user.balance + user.bonusBalance
+        }
       />
 
-      {/* 24/7 Live Support Chat Modal */}
       <SupportModal
         isOpen={isSupportOpen}
         onClose={() => setIsSupportOpen(false)}
       />
 
-      {/* Bet & Transaction History Modal */}
       <HistoryModal
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
@@ -471,13 +525,15 @@ export default function App() {
         transactions={transactions}
       />
 
-      {/* Profile & Settings Modal */}
       <ProfileSettingsModal
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         user={user}
         onUpdateEmail={(email) => setUser((u) => ({ ...u, email }))}
-        onOpenWithdraw={() => setIsWithdrawOpen(true)}
+        onOpenWithdraw={() => {
+          setIsProfileOpen(false);
+          openAccountCenter('withdraw');
+        }}
       />
     </div>
   );

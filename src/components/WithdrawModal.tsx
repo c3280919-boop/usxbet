@@ -100,6 +100,18 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
             </span>
           </div>
 
+          {currentBalance < 10 && (
+            <div className="p-3.5 rounded-2xl bg-amber-950/70 border-2 border-amber-500/80 text-amber-200 text-xs space-y-1">
+              <div className="flex items-center gap-2 font-black text-amber-300 uppercase">
+                <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+                <span>Withdrawal Requires Balance</span>
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                A minimum balance of $10.00 is required to withdraw. Your current balance is <strong className="text-white">${currentBalance.toFixed(2)}</strong>. Please deposit first to activate your 100% bonus and enable instant withdrawals!
+              </p>
+            </div>
+          )}
+
           {error && (
             <div className="p-3 rounded-xl bg-red-950/80 border border-red-800 text-red-300 text-xs font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />

@@ -301,7 +301,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
               {/* Live Bonus Calculation Card */}
               <div className="rounded-2xl bg-gradient-to-r from-red-950/70 via-amber-950/60 to-red-950/70 border-2 border-amber-500/60 p-4 shadow-xl">
                 <div className="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2 flex items-center justify-between">
-                  <span>100% Instant Bonus Calculation</span>
+                  <span>70% Instant Bonus Calculation</span>
                   <Sparkles className="w-4 h-4 text-amber-400" />
                 </div>
 
@@ -311,7 +311,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
                     <strong className="text-white font-mono">${deposit.toFixed(2)}</strong>
                   </div>
                   <div className="flex justify-between text-amber-400">
-                    <span>+100% Promo Match Bonus:</span>
+                    <span>+70% Promo Match Bonus:</span>
                     <strong className="font-mono">+${bonus.toFixed(2)}</strong>
                   </div>
                   <div className="pt-2 border-t border-amber-500/30 flex justify-between text-sm sm:text-base font-black text-white">

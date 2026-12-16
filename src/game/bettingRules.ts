@@ -23,19 +23,19 @@ export type BullChoice = 'red' | 'black';
 
 /**
  * Calculates the promotional bonus for a deposit.
- * Standard promotion: 100% bonus (1.0 ratio).
+ * Special promotion: 70% welcome bonus (0.7 ratio).
  */
-export function calculateBonus(depositAmount: number, bonusMultiplier: number = 1.0): number {
+export function calculateBonus(depositAmount: number, bonusMultiplier: number = 0.7): number {
   if (depositAmount <= 0) return 0;
   return Math.round(depositAmount * bonusMultiplier * 100) / 100;
 }
 
 /**
- * Computes full deposit breakdown: principal, 100% bonus, and total credited.
+ * Computes full deposit breakdown: principal, 70% bonus, and total credited.
  */
 export function calculateTotalDepositCredit(
   depositAmount: number,
-  bonusMultiplier: number = 1.0
+  bonusMultiplier: number = 0.7
 ): DepositCalculation {
   const safeDeposit = Math.max(0, Math.round(depositAmount * 100) / 100);
   const bonus = calculateBonus(safeDeposit, bonusMultiplier);

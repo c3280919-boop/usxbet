@@ -28,16 +28,16 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: '1',
     sender: 'agent',
-    text: 'Hello! Welcome to USX BET VIP Support. I am Alex, your 24/7 account specialist. How can I assist you with your $10 deposit, 100% bonus, or Bull Arena bets today?',
+    text: 'Hello! Welcome to MONKEY ROAD CROSS VIP Support. I am Alex, your 24/7 account specialist. How can I assist you with your $10 deposit, instant withdrawals, or Monkey Road Cross gameplay today?',
     time: 'Just now',
   },
 ];
 
 const QUICK_TOPICS = [
-  'How do I claim the 100% bonus?',
+  'How do I deposit via USDT TRC20?',
   'Why is USDT TRC20 recommended?',
   'What is the minimum withdrawal amount?',
-  'Can I withdraw without placing bets?',
+  'How does Demo vs Live Account work?',
 ];
 
 export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) => {
@@ -65,16 +65,16 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
 
     // Auto smart response
     setTimeout(() => {
-      let reply = 'Thank you for your inquiry! Our systems operate 24/7. Your transaction and gameplay are protected by provably fair cryptographic protocols.';
+      let reply = 'Thank you for your inquiry! Our Monkey Road Cross systems operate 24/7. Your transactions and gameplay are protected by provably fair cryptographic protocols.';
       const lower = text.toLowerCase();
-      if (lower.includes('bonus') || lower.includes('100%')) {
-        reply = 'USX BET provides an instant 100% matching bonus on all deposits starting at $10! For example, depositing $10 gives you $20 total balance immediately, with instant withdrawal supported.';
+      if (lower.includes('deposit') || lower.includes('bonus')) {
+        reply = 'MONKEY ROAD CROSS supports instant crypto deposits starting at just $10.00 via USDT (TRC-20), Bitcoin (BTC), Binance (BEP-20), and Litecoin (LTC).';
       } else if (lower.includes('trc20') || lower.includes('usdt')) {
-        reply = 'USDT (TRC20) is our RECOMMENDED payment method because TRON network transactions confirm within 30 seconds with ultra-low fees, ensuring instantaneous deposit crediting!';
+        reply = 'USDT (TRC20) is our RECOMMENDED payment method because TRON network transactions confirm within 1 minute with ultra-low fees, ensuring fast deposit crediting!';
       } else if (lower.includes('withdraw') || lower.includes('minimum')) {
-        reply = 'The minimum withdrawal is $10.00. All withdrawals are processed automatically 24/7 within 1-3 minutes directly to your chosen crypto wallet.';
-      } else if (lower.includes('without placing bet') || lower.includes('without bets')) {
-        reply = 'Yes! You can deposit $10, receive your 100% bonus ($20 total balance), and initiate a withdrawal anytime whether you bet in the arena or not.';
+        reply = 'The minimum withdrawal is $10.00. All withdrawals are processed 24/7 directly to your chosen crypto wallet address.';
+      } else if (lower.includes('demo') || lower.includes('live')) {
+        reply = 'Every player receives a $10,000 Demo Account to practice Monkey Road Cross risk-free, and can switch to Live Account anytime from the top balance menu.';
       }
 
       const agentMsg: ChatMessage = {
@@ -105,7 +105,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-black text-white font-['Outfit']">
-                  USX BET 24/7 VIP SUPPORT
+                  MONKEY ROAD CROSS 24/7 VIP SUPPORT
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                   Online

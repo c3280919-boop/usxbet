@@ -9,10 +9,10 @@ import {
   validateWithdrawal,
 } from './bettingRules.ts';
 
-test('calculateBonus computes 100% bonus correctly', () => {
-  assert.equal(calculateBonus(10), 10);
-  assert.equal(calculateBonus(100), 100);
-  assert.equal(calculateBonus(25.5), 25.5);
+test('calculateBonus computes 70% bonus correctly', () => {
+  assert.equal(calculateBonus(10), 7);
+  assert.equal(calculateBonus(100), 70);
+  assert.equal(calculateBonus(20), 14);
   assert.equal(calculateBonus(0), 0);
   assert.equal(calculateBonus(-5), 0);
 });
@@ -20,13 +20,13 @@ test('calculateBonus computes 100% bonus correctly', () => {
 test('calculateTotalDepositCredit breaks down deposit, bonus and total balance', () => {
   const result10 = calculateTotalDepositCredit(10);
   assert.equal(result10.deposit, 10);
-  assert.equal(result10.bonus, 10);
-  assert.equal(result10.total, 20);
+  assert.equal(result10.bonus, 7);
+  assert.equal(result10.total, 17);
 
   const result100 = calculateTotalDepositCredit(100);
   assert.equal(result100.deposit, 100);
-  assert.equal(result100.bonus, 100);
-  assert.equal(result100.total, 200);
+  assert.equal(result100.bonus, 70);
+  assert.equal(result100.total, 170);
 });
 
 test('validateBet checks balance and minimum thresholds', () => {

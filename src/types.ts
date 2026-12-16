@@ -1,10 +1,12 @@
 /**
- * USX BET - Type Definitions
+ * CHICKEN ROAD — Official Chicken Road 2.0 Type Definitions
  */
 
 export type BullSide = 'red' | 'black';
 
 export type RoundStatus = 'BETTING' | 'CLASHING' | 'PAYOUT';
+
+export type AccountMode = 'live' | 'demo';
 
 export interface GameRound {
   id: string;
@@ -27,6 +29,7 @@ export interface UserBet {
   timestamp: number;
   status: 'PENDING' | 'WON' | 'LOST';
   payoutAmount?: number;
+  isDemo?: boolean;
 }
 
 export interface CryptoOption {
@@ -48,7 +51,7 @@ export interface TransactionRecord {
   bonusAmount?: number;
   currency: string;
   address?: string;
-  status: 'COMPLETED' | 'PROCESSING' | 'PENDING' | 'NOT_APPROVED';
+  status: 'COMPLETED' | 'PROCESSING' | 'PENDING' | 'NOT_APPROVED' | 'FAILED';
   timestamp: number;
   txHash: string;
 }
@@ -57,11 +60,20 @@ export interface UserProfile {
   email: string;
   isLoggedIn: boolean;
   balance: number; // Real balance
-  bonusBalance: number; // Promotional 100% bonus
+  bonusBalance: number; // Promotional bonus
+  demoBalance: number; // Practice demo balance (default $10,000.00)
+  accountMode: AccountMode; // 'live' | 'demo'
   totalDeposited: number;
   totalWithdrawn: number;
   totalBetsCount: number;
   totalBetsWon: number;
+  nickname?: string;
+  firstName?: string;
+  lastName?: string;
+  dob?: string;
+  country?: string;
+  avatarUrl?: string;
+  liveRoundCount?: number;
 }
 
 export interface LiveWinnerFeedItem {

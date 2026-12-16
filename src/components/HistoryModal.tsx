@@ -88,7 +88,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
           {activeTab === 'bets' ? (
             bets.length === 0 ? (
               <div className="text-center py-16 text-slate-500 text-xs">
-                No bets placed yet. Join the next Red vs Black round!
+                No bets placed yet. Start playing Monkey Road Cross!
               </div>
             ) : (
               bets.map((b) => (
@@ -97,14 +97,10 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                   className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs"
                 >
                   <div className="flex items-center gap-3">
-                    <span
-                      className={`w-3 h-3 rounded-full ${
-                        b.side === 'red' ? 'bg-red-500' : 'bg-purple-500'
-                      }`}
-                    />
+                    <span className="w-3 h-3 rounded-full bg-amber-400" />
                     <div>
                       <div className="font-extrabold text-white uppercase">
-                        {b.side} Bull Bet
+                        Monkey Road Cross Bet
                       </div>
                       <div className="text-[11px] text-slate-400 font-mono">
                         Round {b.roundId}
