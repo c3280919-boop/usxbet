@@ -275,7 +275,7 @@ export const DepositPage: React.FC<DepositPageProps> = ({
       <div className="max-w-5xl mx-auto space-y-5">
         {/* =================================================================== */}
         {/* QUOTEX-STYLE TOP SUB-NAVIGATION BAR                                 */}
-        {/* Deposit | Withdrawal | Transactions | Account + 🐔 Chicken Road Game */}
+        {/* Deposit | Withdrawal | Transactions | Account + Monkey Road Cross */}
         {/* =================================================================== */}
         <div className="rounded-xl bg-[#1c202e] border border-[#2d344b] p-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
           <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto">

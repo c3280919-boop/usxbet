@@ -1,6 +1,6 @@
 /**
- * CHICKEN ROAD — Official Chicken Road 2.0 Multiplier Betting Platform
- * Complete Quotex-style Architecture with Demo ($10,000) & Live Crypto Accounts
+ * MONKEY ROAD CROSS — Official Multiplier Betting Platform
+ * Complete Architecture with Demo ($10,000) & Live Crypto Accounts
  */
 
 import React, { useState, useEffect } from 'react';
@@ -70,7 +70,7 @@ export default function App() {
     return INITIAL_USER;
   });
 
-  // If user is already logged in, keep them inside the Chicken Road game page (never public dashboard)
+  // If user is already logged in, keep them inside the game terminal (never public dashboard)
   const [activePage, setActivePage] = useState<PublicPage>(() =>
     user.isLoggedIn ? 'chicken-road' : 'dashboard'
   );
@@ -384,13 +384,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#141722] text-slate-100 font-sans selection:bg-amber-500 selection:text-black relative">
-      {/* 1. Golden Chicken & Floating Coins Background */}
+      {/* 1. Ambient Floating Coins Background */}
       <RealisticBullVideoBackground />
 
-      {/* 2. Top Live Wins & Online Players Ticker (150+ Pakistani, Indian, and US Winners) */}
+      {/* 2. Top Live Wins & Online Players Ticker */}
       <MarketTickerTape />
 
-      {/* 3. Quotex-Style Chicken Road Header */}
+      {/* 3. Monkey Road Cross Header */}
       <Navbar
         user={user}
         activePage={activePage}
@@ -475,7 +475,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 5. Quotex-Style Chicken Road Footer (Only shown when logged out) */}
+      {/* 5. Monkey Road Cross Footer (Only shown when logged out) */}
       {!user.isLoggedIn && (
         <Footer
           onNavigatePage={handleSafeNavigate}

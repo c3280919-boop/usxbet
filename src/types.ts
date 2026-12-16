@@ -1,5 +1,5 @@
 /**
- * CHICKEN ROAD — Official Chicken Road 2.0 Type Definitions
+ * MONKEY ROAD CROSS — Official Type Definitions
  */
 
 export type BullSide = 'red' | 'black';

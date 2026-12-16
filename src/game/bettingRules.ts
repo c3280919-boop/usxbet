@@ -1,5 +1,5 @@
 /**
- * USX BET - Core Betting Rules and Financial Logic
+ * MONKEY ROAD CROSS - Core Betting Rules and Financial Logic
  * Decoupled pure logic module
  */
 
